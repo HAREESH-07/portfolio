@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jarvis — Hareesh Portfolio</title>
+  <style>
+    /* ---------------------- Base / Reset ---------------------- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, #07102a, transparent 20%),
+                  radial-gradient(800px 400px at 90% 90%, #00122b, transparent 20%),
+                  linear-gradient(180deg, #020617 0%, #07102a 100%);
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      padding: 28px;
+    }
+
+    /* Container */
+    .card {
+      max-width: 980px;
+      margin: 24px auto;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 40px rgba(2,6,23,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      backdrop-filter: blur(6px) saturate(120%);
+    }
+
+    /* Left column - Jarvis Control */
+    .profile {
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+    .jarvis-bubble {
+      width: 160px; height: 160px; border-radius: 50%;
+      background: conic-gradient(from 120deg at 50% 50%, rgba(56,189,248,0.12), rgba(99,102,241,0.08));
+      display:flex; align-items:center; justify-content:center;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 8px 30px rgba(29,78,216,0.12), 0 2px 8px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    .jarvis-glow {
+      position:absolute; inset:0; mix-blend-mode:screen; opacity:0.9; filter: blur(26px);
+      background: radial-gradient(circle at 30% 30%, rgba(99,102,241,0.45), transparent 18%),
+                  radial-gradient(circle at 70% 70%, rgba(56,189,248,0.30), transparent 18%);
+    }
+    .jarvis-title { text-align:center; font-weight:700; letter-spacing:0.6px; }
+    .jarvis-sub { font-size:12px; color:rgba(230,238,248,0.72); margin-top:6px; }
+
+    /* Controls */
+    .controls { width:100%; margin-top:6px; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; cursor:pointer; user-select:none; border:1px solid rgba(255,255,255,0.045); background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); }
+    .btn.primary { background: linear-gradient(180deg, rgba(56,189,248,0.12), rgba(99,102,241,0.08)); }
+    .btn.warn { background: linear-gradient(180deg, rgba(244,63,94,0.08), rgba(255,255,255,0.01)); }
+    .status { margin-top:10px; font-size:13px; color: #cfe9ff; }
+
+    /* Right column */
+    .content { padding: 6px 6px 6px 12px; }
+    h1 { font-size:20px; margin-bottom:4px; }
+    .meta { font-size:13px; color:rgba(230,238,248,0.7); margin-bottom:14px; }
+
+    /* Sections */
+    .sections { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+    .chip { padding:8px 12px; border-radius:999px; background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); font-size:13px; cursor:pointer; }
+    .chip.active { background: linear-gradient(90deg,#3b82f6, #06b6d4); color:#021428; border:none; font-weight:600; }
+
+    /* Panels */
+    .panel { background: rgba(255,255,255,0.015); border-radius:12px; padding:14px; margin-bottom:12px; border:1px solid rgba(255,255,255,0.02); }
+    .skills { display:flex; gap:8px; flex-wrap:wrap; }
+    .skill { padding:8px 10px; border-radius:8px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); font-size:13px; border:1px solid rgba(255,255,255,0.02); }
+
+    .project { margin-bottom:10px; }
+    .project-title { font-weight:700; font-size:15px; }
+    .project-tech { font-size:12px; color:rgba(230,238,248,0.68); margin-top:6px; }
+
+    .contact-row { display:flex; gap:12px; align-items:center; font-size:14px; }
+    .contact-row .label { min-width:80px; color:rgba(230,238,248,0.75); }
+
+    /* Transcript and jarvis reply */
+    .jarvis-box { background: rgba(0,0,0,0.2); padding:12px; border-radius:10px; font-size:13px; border:1px solid rgba(255,255,255,0.02); }
+
+    /* small responsiveness */
+    @media (max-width: 880px) {
+      .card { grid-template-columns: 1fr; padding:18px; }
+      .profile { flex-direction:row; gap:12px; align-items:flex-start; }
+      .jarvis-bubble { width:92px; height:92px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- LEFT: Jarvis controls -->
+    <div class="profile">
+      <div class="jarvis-bubble" id="jarvisBubble">
+        <div class="jarvis-glow"></div>
+        <div style="z-index:2; text-align:center;">
+          <div style="font-size:18px; font-weight:700;">JARVIS</div>
+          <div style="font-size:11px; margin-top:6px; color:rgba(230,238,248,0.78);">Personal Assistant</div>
+        </div>
+      </div>
+
+      <div style="width:100%; text-align:center;">
+        <div style="font-weight:700;">Hareesh</div>
+        <div class="jarvis-sub">Trichy, Tamil Nadu • Full Stack Developer</div>
+      </div>
+
+      <div class="controls" style="width:100%;">
+        <div style="display:flex; gap:8px;">
+          <div class="btn primary" id="toggleListen">🎙️ Talk to Jarvis</div>
+          <div class="btn" id="speakReply">🔊 Speak</div>
+        </div>
+        <div class="status" id="status">Status: Idle</div>
+      </div>
+
+      <div style="width:100%; margin-top:8px; display:flex; gap:8px;">
+        <a href="#" class="btn" id="openResume">📄 Resume</a>
+        <a href="#" class="btn" id="downloadResume">⬇️ Download</a>
+      </div>
+
+      <div style="width:100%; margin-top:12px;">
+        <div class="jarvis-box">
+          <div style="font-weight:700; font-size:13px;">Jarvis</div>
+          <div id="jarvisReply" style="margin-top:6px; font-size:13px; color:rgba(230,238,248,0.9);">Hello — I'm Jarvis, your assistant. Say 'show skills', 'open projects' or 'contact'.</div>
+        </div>
+
+        <div style="margin-top:10px; font-size:12px; color:rgba(230,238,248,0.7);">Transcript</div>
+        <div class="jarvis-box" style="margin-top:6px; font-family:monospace; font-size:13px;" id="transcript">—</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Content -->
+    <div class="content">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h1>Hareesh</h1>
+          <div class="meta">Java • IoT • Full Stack Developer • Adaptable</div>
+        </div>
+      </div>
+
+      <div class="sections">
+        <div class="chip active" data-section="home">Home</div>
+        <div class="chip" data-section="skills">Skills</div>
+        <div class="chip" data-section="projects">Projects</div>
+        <div class="chip" data-section="about">About</div>
+        <div class="chip" data-section="contact">Contact</div>
+      </div>
+
+      <div id="panels">
+        <!-- HOME -->
+        <div class="panel" data-panel="home">
+          <div style="font-weight:700;">Career Objective</div>
+          <div style="margin-top:8px; color:rgba(230,238,248,0.9);">Motivated and adaptable Full Stack Developer with a strong foundation in Java and a keen interest in IoT-based applications. Eager to contribute to innovative software solutions that enhance user experience and solve real-world challenges.</div>
+        </div>
+
+        <!-- SKILLS -->
+        <div class="panel" data-panel="skills" style="display:none;">
+          <div style="font-weight:700; margin-bottom:10px;">Technical Skills</div>
+          <div class="skills" id="skillsList">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- PROJECTS -->
+        <div class="panel" data-panel="projects" style="display:none;">
+          <div style="font-weight:700; margin-bottom:10px;">Projects</div>
+          <div id="projectsList">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- ABOUT -->
+        <div class="panel" data-panel="about" style="display:none;">
+          <div style="font-weight:700; margin-bottom:10px;">About</div>
+          <div style="color:rgba(230,238,248,0.9);">I am a full stack developer focused on building efficient and maintainable software. I enjoy integrating hardware and software using IoT and developing web interfaces to visualize and control devices.</div>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="panel" data-panel="contact" style="display:none;">
+          <div style="font-weight:700; margin-bottom:10px;">Contact</div>
+          <div class="contact-row"><div class="label">Email</div><div>hareesh1905@gmail.com</div></div>
+          <div style="height:8px"></div>
+          <div class="contact-row"><div class="label">Phone</div><div>+91 9876543210</div></div>
+          <div style="height:8px"></div>
+          <div style="margin-top:10px; color:rgba(230,238,248,0.8); font-size:13px;">Tip: Say <strong>"download resume"</strong> to save a copy (place <em>Hareesh_Resume.pdf</em> beside this HTML file).</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /********************** Data (customize) **********************/
+    const profile = {
+      name: 'Hareesh',
+      location: 'Trichy, Tamil Nadu',
+      email: 'hareesh1905@gmail.com',
+      phone: '+91 9876543210',
+      objective: "Motivated and adaptable Full Stack Developer with a strong foundation in Java and a keen interest in IoT-based applications.",
+      education: 'Higher Secondary Education (Class 12) — Secured 82.1%',
+      skills: ['Java', 'HTML', 'CSS', 'JavaScript', 'Spring Boot (basics)', 'IoT (Arduino/Raspberry Pi)', 'MySQL', 'Git & GitHub'],
+      projects: [
+        {
+          title: 'Moisture Sentinel (IoT Smart Irrigation)',
+          bullets: ['IoT soil moisture monitoring system', 'Automated irrigation to save water', 'Real-time data visualization'],
+          tech: 'Java, Arduino, MySQL, HTML/CSS'
+        },
+        {
+          title: 'Student Management System',
+          bullets: ['CRUD system with authentication', 'Responsive UI', 'MySQL-backed'],
+          tech: 'Java, MySQL, HTML/CSS'
+        }
+      ]
+    };
+
+    /********************** Populate UI **********************/
+    const skillsList = document.getElementById('skillsList');
+    profile.skills.forEach(s => {
+      const el = document.createElement('div'); el.className = 'skill'; el.textContent = s; skillsList.appendChild(el);
+    });
+
+    const projectsList = document.getElementById('projectsList');
+    profile.projects.forEach(p => {
+      const card = document.createElement('div'); card.className = 'project panel';
+      const t = document.createElement('div'); t.className = 'project-title'; t.textContent = p.title; card.appendChild(t);
+      const ul = document.createElement('ul'); ul.style.marginTop = '8px';
+      p.bullets.forEach(b => { const li = document.createElement('li'); li.textContent = b; ul.appendChild(li); });
+      card.appendChild(ul);
+      const tech = document.createElement('div'); tech.className = 'project-tech'; tech.textContent = 'Technologies: ' + p.tech; card.appendChild(tech);
+      projectsList.appendChild(card);
+    });
+
+    /********************** Section switching **********************/
+    const chips = document.querySelectorAll('.chip');
+    const panels = document.querySelectorAll('[data-panel]');
+    chips.forEach(c => c.addEventListener('click', () => {
+      chips.forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      const sec = c.dataset.section;
+      panels.forEach(p => p.style.display = (p.dataset.panel === sec) ? '' : 'none');
+      setJarvisReply('Opening ' + sec + '.');
+    }));
+
+    /********************** Speech recognition + speechSynthesis **********************/
+    const statusEl = document.getElementById('status');
+    const transcriptEl = document.getElementById('transcript');
+    const jarvisReplyEl = document.getElementById('jarvisReply');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    const synth = window.speechSynthesis || null;
+    let recognition = null;
+    let listening = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-IN';
+
+      recognition.onstart = () => { listening = true; statusEl.textContent = 'Status: Listening'; toggleListenBtn(true); };
+      recognition.onend = () => { listening = false; statusEl.textContent = 'Status: Idle'; toggleListenBtn(false); };
+      recognition.onerror = (e) => { listening = false; statusEl.textContent = 'Status: Error'; console.error(e); };
+      recognition.onresult = (e) => { const text = e.results[0][0].transcript.trim(); transcriptEl.textContent = text; handleCommand(text.toLowerCase()); };
+    } else {
+      statusEl.textContent = 'Status: SpeechRecognition not supported in this browser';
+      document.getElementById('toggleListen').classList.add('btn');
+    }
+
+    function toggleListenBtn(isListening) {
+      const el = document.getElementById('toggleListen');
+      el.textContent = isListening ? '🔴 Listening...' : '🎙️ Talk to Jarvis';
+      el.classList.toggle('warn', isListening);
+    }
+
+    document.getElementById('toggleListen').addEventListener('click', () => {
+      if (!recognition) { setJarvisReply('Speech recognition not available in this browser.'); return; }
+      if (listening) { recognition.stop(); } else { try { recognition.start(); } catch(e) { console.warn(e); } }
+    });
+
+    document.getElementById('speakReply').addEventListener('click', () => { speak(jarvisReplyEl.textContent); });
+
+    function speak(text) {
+      if (!synth) return;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-IN'; u.rate = 1; u.pitch = 1; synth.speak(u);
+    }
+
+    function setJarvisReply(text) { jarvisReplyEl.textContent = text; }
+
+    /********************** Command handler **********************/
+    function handleCommand(cmd) {
+      setJarvisReply('');
+      if (cmd.includes('show') && cmd.includes('skills')) { openPanel('skills'); setJarvisReply('Displaying skills.'); speak('Displaying skills.'); return; }
+      if (cmd.includes('open') && cmd.includes('projects')) { openPanel('projects'); setJarvisReply('Opening projects.'); speak('Opening projects.'); return; }
+      if (cmd.includes('about') || cmd.includes('who are you')) { openPanel('about'); setJarvisReply(profile.objective); speak(profile.objective); return; }
+      if (cmd.includes('contact')) { openPanel('contact'); setJarvisReply('Showing contact details.'); speak('Showing contact details.'); return; }
+      if (cmd.includes('home')) { openPanel('home'); setJarvisReply('Back to home.'); speak('Back to home.'); return; }
+      if (cmd.includes('download') && cmd.includes('resume')) { triggerDownload(); setJarvisReply('Downloading your resume.'); speak('Downloading your resume.'); return; }
+      if (cmd.includes('hello') || cmd.includes('hi')) { setJarvisReply('Hello! Try: show skills, open projects, contact, or download resume.'); speak('Hello! Try: show skills, open projects, contact, or download resume.'); return; }
+      // fallback
+      setJarvisReply("Sorry, I didn't catch that. Try: 'show skills', 'open projects', or 'contact'."); speak("Sorry, I didn't catch that. Try: show skills, open projects, or contact.");
+    }
+
+    function openPanel(name) {
+      document.querySelectorAll('[data-panel]').forEach(p => p.style.display = (p.dataset.panel === name) ? '' : 'none');
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.section === name));
+    }
+
+    /********************** Resume download / open **********************/
+    const openResumeBtn = document.getElementById('openResume');
+    const downloadResumeBtn = document.getElementById('downloadResume');
+
+    // NOTE: Put the resume file named 'Hareesh_Resume.pdf' in the same folder as this HTML file.
+    const resumeFilename = 'Hareesh_Resume.pdf';
+
+    openResumeBtn.addEventListener('click', (e) => { e.preventDefault(); window.open(resumeFilename, '_blank'); });
+    downloadResumeBtn.addEventListener('click', (e) => { e.preventDefault(); triggerDownload(); });
+
+    function triggerDownload() {
+      const a = document.createElement('a'); a.href = resumeFilename; a.download = resumeFilename; document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    /********************** Small UI polish: pulse bubble on reply **********************/
+    function pulseBubble() {
+      const b = document.getElementById('jarvisBubble');
+      b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-in-out' });
+    }
+
+    // watch jarvisReply changes to pulse
+    const replyObserver = new MutationObserver(() => pulseBubble());
+    replyObserver.observe(document.getElementById('jarvisReply'), { childList: true, subtree: true, characterData: true });
+
+    // init: show skills panel content later if needed
+    openPanel('home');
+  </script>
+</body>
+</html>
